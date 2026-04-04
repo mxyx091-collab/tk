@@ -42,8 +42,7 @@ COPY backend ./backend
 COPY skills ./skills
 
 # Install Python deps
-RUN --mount=type=cache,target=/root/.cache/uv \
-    sh -c "cd backend && UV_INDEX_URL=${UV_INDEX_URL:-https://pypi.org/simple} uv sync"
+RUN cd backend && UV_INDEX_URL=${UV_INDEX_URL:-https://pypi.org/simple} uv sync
 
 # Copy entrypoint + config template
 COPY entrypoint.railway.sh /app/entrypoint.sh
