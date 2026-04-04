@@ -37,9 +37,8 @@ COPY --from=uv-source /uv /uvx /usr/local/bin/
 
 WORKDIR /app
 
-# Copy backend + skills
+# Copy backend (skills are passed via API, not filesystem)
 COPY backend ./backend
-COPY skills ./skills
 
 # Install Python deps
 RUN cd backend && UV_INDEX_URL=${UV_INDEX_URL:-https://pypi.org/simple} uv sync
