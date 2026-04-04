@@ -110,6 +110,9 @@ export DEER_FLOW_HOME="${DEER_FLOW_HOME:-/app/backend/.deer-flow}"
 mkdir -p "$DEER_FLOW_HOME"
 
 # ── Start langgraph in background ───────────────────────────────────────────
+# NOTE: `langgraph dev` is used because the production `langgraph up` requires
+# a LangSmith license key. `dev` with --no-reload is stable enough for staging.
+# Switch to the licensed server when available.
 echo "Starting langgraph server on :2024..."
 cd /app/backend
 uv run langgraph dev \
@@ -127,11 +130,12 @@ for i in $(seq 1 30); do
 done
 
 # ── Start gateway (foreground — Railway monitors this process) ──────────────
-echo "Starting gateway on :${PORT:-8001}..."
+# Railway sets $PORT dynamically. Private networking uses this port.
+echo "Starting gateway on :${PORT:-8080}..."
 export DEER_FLOW_CHANNELS_LANGGRAPH_URL="http://localhost:2024"
-export DEER_FLOW_CHANNELS_GATEWAY_URL="http://localhost:${PORT:-8001}"
+export DEER_FLOW_CHANNELS_GATEWAY_URL="http://localhost:${PORT:-8080}"
 
 exec uv run uvicorn app.gateway.app:app \
   --host 0.0.0.0 \
-  --port "${PORT:-8001}" \
+  --port "${PORT:-8080}" \
   --workers 2
